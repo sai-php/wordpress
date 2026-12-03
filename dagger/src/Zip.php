@@ -53,7 +53,7 @@ class Zip
         $container = $container->withExec(['mkdir', '-p', self::STRIPPED_DIR])
             ->withExec([
                 'find',
-                '/tmp/extract',
+                self::EXTRACTION_DIR,
                 '-mindepth',
                 $depth,
                 '-maxdepth',
