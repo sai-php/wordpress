@@ -5,6 +5,7 @@ namespace DaggerModule;
 use Dagger\Attribute\DaggerFunction;
 use Dagger\Attribute\DaggerObject;
 use Dagger\Container;
+use Dagger\Directory;
 use Dagger\File;
 use function Dagger\dag;
 
@@ -22,6 +23,47 @@ class WPContainer
         ?string $pluginUrl = null,
         ?File $pluginTarBall = null
     ): WPContainer {
+        $pluginCode = $this->getCode($pluginUrl, $pluginTarBall);
+
+        return new WPContainer(
+            $this->base->withDirectory(
+                '/usr/src/wordpress/wp-content/plugins/' . $name,
+                $pluginCode,
+                owner: 'www-data:www-data'
+            )
+        );
+    }
+
+    #[DaggerFunction]
+    public function withTheme(
+        string  $name,
+        ?string $themeUrl = null,
+        ?File $themeTarBall = null
+    ): WPContainer {
+        $themeCode = $this->getCode($themeUrl, $themeTarBall);
+
+        return new WPContainer(
+            $this->base->withDirectory(
+                '/usr/src/wordpress/wp-content/themes/' . $name,
+                $themeCode,
+                owner: 'www-data:www-data'
+            )
+        );
+    }
+
+    #[DaggerFunction]
+    public function container(): Container
+    {
+        return $this->base;
+    }
+
+    /**
+     * @param string|null $pluginUrl
+     * @param File $pluginTarBall
+     * @return Directory
+     */
+    public function getCode(?string $pluginUrl, File $pluginTarBall): Directory
+    {
         if ($pluginUrl !== null) {
             $pluginTarBall = dag()->http($pluginUrl);
         }
@@ -37,18 +79,6 @@ class WPContainer
                 break;
         }
 
-        return new WPContainer(
-            $this->base->withDirectory(
-                '/usr/src/wordpress/wp-content/plugins/' . $name,
-                $pluginCode,
-                owner: 'www-data:www-data'
-            )
-        );
-    }
-
-    #[DaggerFunction]
-    public function container(): Container
-    {
-        return $this->base;
+        return $pluginCode;
     }
 }
