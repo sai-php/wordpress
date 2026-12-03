@@ -57,12 +57,7 @@ class WPContainer
         return $this->base;
     }
 
-    /**
-     * @param string|null $pluginUrl
-     * @param File $pluginTarBall
-     * @return Directory
-     */
-    public function getCode(?string $pluginUrl, File $pluginTarBall): Directory
+    public function getCode(?string $pluginUrl, ?File $pluginTarBall): Directory
     {
         if ($pluginUrl !== null) {
             $pluginTarBall = dag()->http($pluginUrl);
