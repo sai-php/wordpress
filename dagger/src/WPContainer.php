@@ -26,7 +26,16 @@ class WPContainer
             $pluginTarBall = dag()->http($pluginUrl);
         }
 
-        $pluginCode = (new Tar($pluginTarBall))->extract(gzip: true, stripComponents: 1);
+        $ext = pathinfo($pluginTarBall->name())['extension'] ?? 'zip';
+        switch ($ext) {
+            case 'gz':
+            case 'tgz':
+                $pluginCode = (new Tar($pluginTarBall))->extract(gzip: true, stripComponents: 1);
+                break;
+            case 'zip':
+                $pluginCode = (new Zip($pluginTarBall))->extract(stripComponents: 1);
+                break;
+        }
 
         return new WPContainer(
             $this->base->withDirectory(
